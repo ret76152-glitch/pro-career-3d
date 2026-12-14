@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050b08">
+<title>PRO CAREER 3D</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="pitch"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="scoreboard">
+      <div class="sb-team home"><span class="dot home"></span><b id="hud-home">Моя команда</b></div>
+      <div class="sb-score"><b id="hud-score">0 : 0</b><span id="hud-time">3:00</span></div>
+      <div class="sb-team away"><b id="hud-away">Соперник</b><span class="dot away"></span></div>
+    </div>
+    <div class="hud-player">
+      <div class="hp-name" id="hud-name">Игрок</div>
+      <div class="hp-rating">Оценка <b id="hud-rating">6.0</b></div>
+      <div class="hp-stamina"><i id="hud-stamina"></i></div>
+      <div class="hp-hint">WASD — движение · Space — удар · E — пас · Shift — спринт</div>
+    </div>
+    <button class="pause-btn" onclick="togglePause()">❚❚</button>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="joystick"><div id="stick"></div></div>
+    <div class="touch-actions">
+      <button id="btn-shoot" class="tbtn shoot">УДАР</button>
+      <button id="btn-pass" class="tbtn pass">ПАС</button>
+      <button id="btn-sprint" class="tbtn sprint">БЕГ</button>
+    </div>
+  </div>
+
+  <div id="rotate"><div class="rot-icon">⟳</div><b>Поверни телефон горизонтально</b><span>Игра создана для альбомной ориентации</span></div>
+
+  <div id="screen-start" class="screen active">
+    <div class="start-brand">PRO<span>CAREER</span><b>3D</b></div>
+    <div class="start-sub">футбольная карьера · 3D</div>
+    <h1>Твой путь.<br>Твоя игра.</h1>
+    <p>Создай футболиста, выйди на поле и проведи карьеру от академии до топ-клуба. Матчи — в 3D, от третьего лица.</p>
+    <div class="start-actions">
+      <button class="btn primary" onclick="showCreate()">Новая карьера</button>
+      <button class="btn ghost" id="continue-btn" onclick="continueCareer()">Продолжить</button>
+    </div>
+    <div class="start-foot">PRO CAREER 3D · v0.1</div>
+  </div>
+
+  <div id="screen-create" class="screen">
+    <div class="panel create-panel">
+      <div class="panel-head"><div><div class="kicker">Новая карьера</div><h2>Создай футболиста</h2></div><button class="icon-btn" onclick="showStart()">✕</button></div>
+      <div class="create-grid">
+        <div>
+          <label class="field">Имя<input id="f-first" maxlength="16" placeholder="Александр"></label>
+          <label class="field">Фамилия<input id="f-last" maxlength="20" placeholder="Шевченко"></label>
+          <div class="field">Позиция
+            <div class="chips" id="pos-chips">
+              <button type="button" class="chip active" data-pos="ST">Нападающий</button>
+              <button type="button" class="chip" data-pos="CAM">Атакующий полузащитник</button>
+              <button type="button" class="chip" data-pos="CM">Центральный полузащитник</button>
+              <button type="button" class="chip" data-pos="CB">Защитник</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="field">Академия</div>
+          <div id="club-list" class="club-list"></div>
+        </div>
+      </div>
+      <button class="btn primary wide" onclick="startCareer()">Начать карьеру →</button>
+    </div>
+  </div>
+
+  <div id="screen-hub" class="screen">
+    <div class="hub-top">
+      <div class="hub-brand">PRO<span>CAREER</span><b>3D</b></div>
+      <div class="hub-season" id="hub-season">Сезон 2026/27</div>
+    </div>
+    <div class="hub-grid">
+      <div class="card player-card">
+        <div class="pc-avatar" id="hub-avatar">10</div>
+        <div><div class="kicker">твой игрок</div><div class="pc-name" id="hub-name">Игрок</div><div class="pc-meta" id="hub-meta">Нападающий · #10</div></div>
+        <div class="pc-ovr"><b id="hub-ovr">65</b><span>OVR</span></div>
+      </div>
+      <div class="card club-card">
+        <div class="kicker">клуб</div>
+        <div class="cc-name" id="hub-club">Академия</div>
+        <div class="cc-prestige" id="hub-prestige">★★★</div>
+        <div class="cc-meta" id="hub-club-meta">Премьер-лига</div>
+      </div>
+      <div class="card season-card">
+        <div class="kicker">сезон</div>
+        <div class="sc-progress"><i id="hub-progress"></i></div>
+        <div class="sc-meta" id="hub-progress-label">Матч 1 из 8</div>
+        <div class="sc-stats" id="hub-stats">0 голов · 0 ассистов</div>
+      </div>
+      <div class="card next-card">
+        <div class="kicker">следующий матч</div>
+        <div class="nc-teams" id="hub-next">Соперник</div>
+        <div class="nc-meta">3D-матч · 5 на 5</div>
+        <button class="btn primary" onclick="startMatch()">▶ Играть матч</button>
+      </div>
+    </div>
+    <div class="hub-bottom">
+      <div class="card offers-card">
+        <div class="panel-head"><b>Предложения клубов</b><span id="hub-offers-count">0</span></div>
+        <div id="hub-offers" class="offers-list"></div>
+      </div>
+      <div class="card tips-card">
+        <b>Управление</b>
+        <ul>
+          <li><b>WASD / стик</b> — движение</li>
+          <li><b>Space / УДАР</b> — удар (держать — сила)</li>
+          <li><b>E / ПАС</b> — пас партнёру</li>
+          <li><b>Shift / БЕГ</b> — спринт</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <div class="panel result-panel">
+      <div class="kicker">Финальный свисток</div>
+      <div class="result-score" id="res-score">0 : 0</div>
+      <div class="result-clubs" id="res-clubs">Моя команда — Соперник</div>
+      <div class="result-grid">
+        <div><b id="res-rating">6.0</b><span>оценка</span></div>
+        <div><b id="res-goals">0</b><span>голов</span></div>
+        <div><b id="res-assists">0</b><span>ассистов</span></div>
+        <div><b id="res-passes">0</b><span>пасов</span></div>
+      </div>
+      <button class="btn primary wide" onclick="closeResult()">Продолжить →</button>
+    </div>
+  </div>
+
+  <div id="screen-season" class="screen">
+    <div class="panel season-panel">
+      <div class="kicker">Сезон завершён</div>
+      <h2 id="season-title">Итоги сезона</h2>
+      <div class="season-stats" id="season-stats"></div>
+      <div class="panel-head"><b>Предложения клубов</b></div>
+      <div id="season-offers" class="offers-list"></div>
+      <button class="btn ghost wide" onclick="stayAtClub()">Остаться в клубе</button>
+    </div>
+  </div>
+
+  <div id="screen-pause" class="screen">
+    <div class="panel pause-panel">
+      <h2>Пауза</h2>
+      <button class="btn primary wide" onclick="togglePause()">Продолжить</button>
+      <button class="btn ghost wide" onclick="quitMatch()">Выйти в карьеру</button>
+    </div>
+  </div>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
